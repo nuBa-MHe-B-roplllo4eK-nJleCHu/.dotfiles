@@ -34,7 +34,9 @@ add_to_path "$HOME/bin"
 add_to_path "$HOME/.local/share/nvim/mason/bin"
 add_to_path "$HOME/.cargo/bin"
 add_to_path "$HOME/.local/bin"
-eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv bash)"
+if [ -d "/home/linuxbrew" ]; then
+    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv bash)"
+fi
 
 if command -v vim >/dev/null 2>&1; then
     export EDITOR=vim

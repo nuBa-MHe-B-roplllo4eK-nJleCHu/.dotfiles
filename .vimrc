@@ -14,6 +14,8 @@ set backspace=indent,eol,start
 set autoread
 set updatetime=300
 set timeoutlen=500
+set ttimeout
+set ttimeoutlen=10
 
 " Use Space as <Leader>
 nnoremap <Space> <Nop>

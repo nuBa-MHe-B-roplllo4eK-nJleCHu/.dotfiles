@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+# ru-en en-ru dictionary
+import json
+import re
+import subprocess
+import sys
+from html import unescape
+
+
+def render(html):
+    s = re.sub(r'<font[^>]*color="green"[^>]*>(.*?)</font>', r"\033[3;35m\1\033[0m", html)
+    s = re.sub(r"<br\s*/?>", "\n", s)
+    s = re.sub(r"<ol>\s*<li>\s*<div>|</div>\s*</li>\s*<li>\s*<div>", "\n    \033[33m-\033[0m ", s)
+    s = re.sub(r"</div>\s*</li>\s*</ol>", "", s)
+
+    n = 0
+    def num(_):
+        nonlocal n
+        n += 1
+        return f"\n  \033[33m{n}.\033[0m "
+
+    s = re.sub(r"<li>", num, s)
+    s = re.sub(r"([^\n>])<div>", r"\1\n    \033[33m-\033[0m ", s)
+    s = re.sub(r"</div>", "\n", s)
+    s = unescape(re.sub(r"<[^>]+>", "", s))
+    return "\n".join(line.rstrip() for line in s.splitlines() if line.strip())
+
+
+def lookup(word):
+    out = subprocess.run(["sdcv", "-n", "-j", word], capture_output=True, text=True).stdout
+    entries = json.loads(out[out.find("["):]) if "[" in out else []
+    if not entries:
+        return print(f"Nothing found for: {word}")
+
+    for i, e in enumerate(entries):
+        tag = "en-ru" if "en-ru" in e["dict"] else "ru-en" if "ru-en" in e["dict"] else e["dict"]
+        print(f"\033[1;34m{e['word']}\033[0m ({tag})\n{render(e['definition'])}")
+        if i < len(entries) - 1:
+            print()
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        lookup(" ".join(sys.argv[1:]))
+    else:
+        try:
+            while True:
+                if word := input("\033[33m>\033[0m ").strip():
+                    lookup(word)
+        except (EOFError, KeyboardInterrupt):
+            print()
