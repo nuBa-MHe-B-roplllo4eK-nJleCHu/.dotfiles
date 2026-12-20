@@ -1,6 +1,6 @@
-[general]
-import = ["~/.config/alacritty-local.toml"]
-
+# [general]
+# import = ["~/.config/alacritty-local.toml"]
+#
 [font]
 size = 11
 
@@ -33,6 +33,11 @@ chars = "\u001b[27;6;9~"
 [window]
 decorations = "None"
 startup_mode = "Maximized"
+# startup_mode = "Fullscreen"
+# dynamic_padding = true
+
+[mouse]
+hide_when_typing = true
 
 # Nightfox Alacritty Colors
 ## name: carbonfox
